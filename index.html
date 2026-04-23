@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body{
+margin:0;
+font-family:-apple-system;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+}
+
+/* PANEL */
+
+.panel{
+width:320px;
+padding:20px;
+border-radius:25px;
+background:white;
+text-align:center;
+}
+
+/* CARD */
+
+.card{
+position:relative;
+width:100%;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.card img{
+width:100%;
+display:block;
+}
+
+/* 🔥 жирная сумма */
+
+.amount{
+position:absolute;
+bottom:15px;
+left:15px;
+font-size:28px;
+font-weight:700;
+color:white;
+letter-spacing:1px;
+}
+
+/* SLIDER */
+
+.slider-wrap{
+position:relative;
+margin:30px 0;
+}
+
+.range{
+width:100%;
+}
+
+/* bubble */
+
+.bubble{
+position:absolute;
+top:-25px;
+left:0;
+transform:translateX(-50%);
+background:black;
+color:white;
+padding:5px 10px;
+border-radius:10px;
+font-size:14px;
+}
+
+/* 🔥 MONTH BUTTONS */
+
+.months{
+display:flex;
+gap:10px;
+margin-top:20px;
+}
+
+.month{
+flex:1;
+padding:10px;
+border-radius:12px;
+background:#eee;
+cursor:pointer;
+
+/* новый шрифт */
+font-family:'Poppins', sans-serif;
+font-weight:600;
+font-size:14px;
+}
+
+.active{
+background:black;
+color:white;
+}
+
+/* check */
+
+.check{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:60px;
+color:white;
+display:none;
+}
+
+/* shake */
+
+.shake{
+animation:shake 0.4s infinite;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-3px)}
+50%{transform:translateX(3px)}
+75%{transform:translateX(-3px)}
+100%{transform:translateX(0)}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+<div class="card" id="card">
+<img src="https://i.pinimg.com/736x/e1/4c/80/e14c804a1912643f38d1bd70dbe87687.jpg">
+<div class="amount" id="amount">0</div>
+<div class="check" id="check">✔</div>
+</div>
+
+<div class="slider-wrap">
+<div class="bubble" id="bubble">0</div>
+<input type="range" min="0" max="50000" value="0" class="range" id="range">
+</div>
+
+<div class="months">
+<div class="month" onclick="selectMonth(this,5)">5 Months</div>
+<div class="month" onclick="selectMonth(this,15)">15 Months</div>
+<div class="month" onclick="selectMonth(this,20)">20 Months</div>
+<div class="month" onclick="selectMonth(this,25)">25 Months</div>
+</div>
+
+</div>
+
+<script>
+
+let selectedMonth=null
+let selectedAmount=0
+
+const range=document.getElementById("range")
+const bubble=document.getElementById("bubble")
+
+range.oninput=function(){
+
+selectedAmount=parseInt(this.value)
+
+updateBubble()
+animateAmount(selectedAmount)
+checkReady()
+}
+
+/* bubble */
+
+function updateBubble(){
+
+let percent=(range.value-range.min)/(range.max-range.min)
+let position=percent*range.offsetWidth
+
+bubble.style.left=position+"px"
+bubble.innerText=range.value
+
+}
+
+/* select month */
+
+function selectMonth(el,val){
+
+document.querySelectorAll(".month").forEach(m=>m.classList.remove("active"))
+el.classList.add("active")
+
+selectedMonth=val
+checkReady()
+}
+
+/* animate */
+
+function animateAmount(target){
+
+let current=0
+let step=target/30
+
+let interval=setInterval(()=>{
+
+current+=step
+if(current>=target){
+current=target
+clearInterval(interval)
+}
+
+document.getElementById("amount").innerText=Math.floor(current)
+
+},20)
+
+}
+
+/* success */
+
+function checkReady(){
+if(selectedAmount>0 && selectedMonth){
+
+setTimeout(()=>{
+showSuccess()
+},400)
+
+}
+}
+
+function showSuccess(){
+
+let check=document.getElementById("check")
+let card=document.getElementById("card")
+
+check.style.display="block"
+card.classList.add("shake")
+
+for(let i=0;i<5;i++){
+setTimeout(()=>{
+confetti({
+particleCount:100,
+spread:100,
+origin:{y:0.6}
+})
+},i*200)
+}
+
+}
+
+</script>
+
+</body>
+</html>
